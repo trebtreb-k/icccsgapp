@@ -1,6 +1,7 @@
 import { ActionSheetController, ModalController, NavController } from '@ionic/angular';
 import { Camera, CameraOptions } from '@ionic-native/camera/ngx';
 import { Component, OnInit } from '@angular/core';
+import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 
 import { API_RESPONSE_PROFILE } from './../../../services/authen/authen.model';
@@ -30,7 +31,7 @@ export class CreateWorkflowPage implements OnInit {
 
   titleReason: string = 'เหตุผลการลา';
 
-  attachFile = { base64: null, preview: null, raw: null };
+  attachFile: { base64: string | null; preview: SafeUrl | null; raw: string | null } = { base64: null, preview: null, raw: null };
 
   formCreateWorkflow: FormGroup = this.formBuild.group({
     type: [null, Validators.compose([Validators.required])],
@@ -53,7 +54,8 @@ export class CreateWorkflowPage implements OnInit {
     private webview: WebView,
     private camera: Camera,
     private navCtrl: NavController,
-    private alert: AlertService
+    private alert: AlertService,
+    private sanitizer: DomSanitizer
   ) {}
 
   async ngOnInit(): Promise<void> {
@@ -257,7 +259,11 @@ export class CreateWorkflowPage implements OnInit {
     this.camera.getPicture(options).then(
       (imageData) => {
         const base64Image = 'data:image/jpeg;base64,' + imageData;
-        const previewImage = this.webview.convertFileSrc(imageData);
+        // On iOS convertFileSrc returns an ionic://localhost/_app_file_/... URL. Angular's
+        // sanitizer only allows http(s)/file/data-like schemes in [src], so it rewrote this to
+        // "unsafe:ionic://..." and the preview image never loaded. The URL comes from our own
+        // camera plugin, so it's safe to trust.
+        const previewImage = this.sanitizer.bypassSecurityTrustUrl(this.webview.convertFileSrc(imageData));
         this.attachFile.base64 = base64Image;
         this.attachFile.preview = previewImage;
         this.attachFile.raw = imageData;
