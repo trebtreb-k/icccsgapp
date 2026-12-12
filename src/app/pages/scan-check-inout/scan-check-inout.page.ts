@@ -10,6 +10,15 @@ import { ThrowStmt } from '@angular/compiler';
 
 declare let google: any;
 
+// Marker size for Google Maps icons. The Maps script loads async from the network,
+// so `google` may not exist yet (or at all); never let that break getting a GPS fix.
+const markerSize = (): any =>
+  typeof google !== 'undefined' && google.maps ? new google.maps.Size(52, 52) : undefined;
+
+// Don't wait forever for a GPS fix (default timeout is Infinity), and accept a fix
+// from the last 30s so repeated check-ins don't each wait for a fresh one.
+const GEO_OPTIONS = { enableHighAccuracy: true, timeout: 20000, maximumAge: 30000 };
+
 type StatusContent =  'BEGIN' | 'OK' | 'LOADING' | 'NOT_FOUND' | 'COMPLETED' | 'ERROR';
 
 interface DataLocation {
@@ -119,12 +128,12 @@ export class ScanCheckInoutPage implements OnInit {
   async getMyLocation(): Promise<DataLocation> {
     return new Promise(async (resolve, reject) => {
       try {
-        const resp = await this.geolocation.getCurrentPosition();
+        const resp = await this.geolocation.getCurrentPosition(GEO_OPTIONS);
         resolve({
           title: 'My Location',
           latitude: resp.coords.latitude,
           longitude: resp.coords.longitude,
-          icon: { url: 'assets/images/check-inout/my-marker.svg', scaledSize: new google.maps.Size(52, 52) },
+          icon: { url: 'assets/images/check-inout/my-marker.svg', scaledSize: markerSize() },
         });
       } catch (error) {
         console.log(error);
