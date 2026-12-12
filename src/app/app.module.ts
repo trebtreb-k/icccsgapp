@@ -40,7 +40,6 @@ import { NgModule } from '@angular/core';
 import { NgxQRCodeModule } from '@techiediaries/ngx-qrcode';
 import { PhotoViewer } from '@ionic-native/photo-viewer/ngx';
 import { RouteReuseStrategy } from '@angular/router';
-import { StatusBar } from '@ionic-native/status-bar/ngx';
 import { Uid } from '@ionic-native/uid/ngx';
 import { UniqueDeviceID } from '@ionic-native/unique-device-id/ngx';
 import { WebView } from '@ionic-native/ionic-webview/ngx';
@@ -111,7 +110,6 @@ const playerFactory = () => player;
     Uid,
     AndroidPermissions,
     FingerprintAIO,
-    StatusBar,
     DocumentViewer,
     Storage
   ],

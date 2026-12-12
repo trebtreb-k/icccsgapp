@@ -1,0 +1,17 @@
+diff --git a/node_modules/cordova-plugin-fcm-with-dependecy-updated/src/android/FCMPlugin.gradle b/node_modules/cordova-plugin-fcm-with-dependecy-updated/src/android/FCMPlugin.gradle
+index 6653cbf..08ecdbb 100644
+--- a/node_modules/cordova-plugin-fcm-with-dependecy-updated/src/android/FCMPlugin.gradle
++++ b/node_modules/cordova-plugin-fcm-with-dependecy-updated/src/android/FCMPlugin.gradle
+@@ -104,8 +104,7 @@ dependencies {
+         implementation "com.google.firebase:firebase-messaging"
+     }
+ }
+-// apply plugin: 'com.google.gms.google-services'
+-// class must be used instead of id(string) to be able to apply plugin from non-root gradle file
+-if (!project.plugins.hasPlugin('com.google.gms.google-services')) {
+-    apply plugin: com.google.gms.googleservices.GoogleServicesPlugin
+-}
++// google-services is applied at the app module level instead (see config.xml
++// GradlePluginGoogleServicesEnabled), which keeps it in the same classloader as
++// the Android Gradle Plugin. Applying it here from this nested script's own
++// isolated buildscript classloader breaks AGP 8's ApplicationAndroidComponentsExtension lookup.

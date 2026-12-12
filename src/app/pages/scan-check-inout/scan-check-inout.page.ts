@@ -144,25 +144,28 @@ export class ScanCheckInoutPage implements OnInit {
     }
 
 
-    let latitude  = '';
-    let longitude = '';
-
-    try {
-      this.myLocation = await this.getMyLocation();
-      latitude  = this.myLocation.latitude.toString();
-      longitude = this.myLocation.longitude.toString();
-    } catch (error) {
-      latitude  = 'XX';
-      longitude = 'XXX';
-    }
-
     console.log(type)
-    console.log(latitude+' '+longitude)
-    //alert(latitude+' '+longitude)
+
+    // Kick off the GPS fix in the background instead of blocking the camera on
+    // it — getCurrentPosition() can take 20-30s with a weak signal, and the
+    // location isn't actually needed until after the scan completes.
+    const locationPromise = this.getMyLocation().catch(() => null);
 
     try {
 
       const resScanner = await this.barcodeScanner.scan();
+
+      if (resScanner.cancelled) {
+        return;
+      }
+
+      this.status = 'LOADING';
+
+      this.myLocation = await locationPromise;
+      const latitude = this.myLocation ? this.myLocation.latitude.toString() : 'XX';
+      const longitude = this.myLocation ? this.myLocation.longitude.toString() : 'XXX';
+
+      console.log(latitude+' '+longitude)
 
    //   const res = await this.scanApi.postCheckInOut(resScanner.text, this.myLocation.latitude.toString(), this.myLocation.longitude.toString(),  type);
       const res = await this.scanApi.postCheckInOut(resScanner.text, latitude, longitude, type);
@@ -210,6 +213,7 @@ export class ScanCheckInoutPage implements OnInit {
         */
     } catch (error) {
       console.log(error);
+      this.status = 'BEGIN';
       this.key_manual_type = type;
       this.key_manual = true;
     }

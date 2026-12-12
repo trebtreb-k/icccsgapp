@@ -1,3 +1,6 @@
 <ion-app>
+  <div *ngIf="isLoading" class="app-boot-loading">
+    <img src="./assets/images/logo.jpg" class="app-boot-logo" />
+  </div>
   <ion-router-outlet></ion-router-outlet>
 </ion-app>

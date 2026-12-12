@@ -6,6 +6,16 @@
   --ion-background-color: #ffffff;
   --ion-background-color-rgb: 255,255,255;
 
+  /**
+   * The app does not draw edge-to-edge (SystemBarPlugin's AndroidEdgeToEdge
+   * preference defaults to false), so content already starts below the status
+   * bar natively. Some Android WebView versions still report a non-zero
+   * safe-area-inset-top/bottom for display cutouts regardless, which makes
+   * Ionic double-pad ion-header/ion-footer. Zero it out since it's not needed here.
+   */
+  --ion-safe-area-top: 0px;
+  --ion-safe-area-bottom: 0px;
+
   /** primary **/
   --ion-color-primary: #3880ff;
   --ion-color-primary-rgb: 56, 128, 255;

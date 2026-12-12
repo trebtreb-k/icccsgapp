@@ -1,8 +1,6 @@
 import { AuthenService } from './services/authen/authen.service';
 import { Component } from '@angular/core';
-import { Platform } from '@ionic/angular';
 import { Router } from '@angular/router';
-import { StatusBar } from '@ionic-native/status-bar/ngx';
 import { StorageService } from './services/storage/storage.service';
 import { ST_ROOT, ST_USER_PICTURE} from './services/api/api.root';
 
@@ -13,19 +11,14 @@ import { ST_ROOT, ST_USER_PICTURE} from './services/api/api.root';
   styleUrls: ['app.component.scss'],
 })
 export class AppComponent {
+  isLoading = true;
+
   constructor(
     private router: Router,
     private authen: AuthenService,
-    private storage: StorageService,
-    private statusBar: StatusBar,
-    private platform: Platform
+    private storage: StorageService
   ) {
     this.watchAuthorization();
-
-    this.platform.ready().then(() => {
-      this.statusBar.overlaysWebView(false);
-      this.statusBar.backgroundColorByHexString('#f7928b');
-    });
   }
 
   async watchAuthorization(): Promise<void> {
@@ -82,6 +75,8 @@ export class AppComponent {
     } catch (error) {
       this.router.navigate(['/login']);
       this.authen.nextAuthenticated('unauthorized');
+    } finally {
+      this.isLoading = false;
     }
   }
 }

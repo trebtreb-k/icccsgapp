@@ -1,0 +1,23 @@
+diff --git a/node_modules/com-sarriaroman-photoviewer/src/android/PhotoViewer.java b/node_modules/com-sarriaroman-photoviewer/src/android/PhotoViewer.java
+index 41c333e..64447cd 100644
+--- a/node_modules/com-sarriaroman-photoviewer/src/android/PhotoViewer.java
++++ b/node_modules/com-sarriaroman-photoviewer/src/android/PhotoViewer.java
+@@ -34,11 +34,13 @@ public class PhotoViewer extends CordovaPlugin {
+             this.args = args;
+             this.callbackContext = callbackContext;
+ 
+-            if (cordova.hasPermission(READ) && cordova.hasPermission(WRITE)) {
+-                this.launchActivity();
+-            } else {
+-                this.getPermission();
+-            }
++            // Showing a remote/http(s) image only needs network access (already
++            // granted via INTERNET permission), not storage access - storage is
++            // only needed for the optional share-to-file button. On Android 11+
++            // (targetSdk 30+) a WRITE_EXTERNAL_STORAGE request is auto-denied by
++            // the system with no dialog shown, which silently blocked the viewer
++            // from ever launching. Launch directly instead of gating on it.
++            this.launchActivity();
+             return true;
+         }
+         return false;

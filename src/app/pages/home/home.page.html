@@ -59,7 +59,7 @@
           <p style="margin-top:4px">{{ menu.title }}</p>
           <p *ngIf="menu.title2">{{ menu.title2 }}</p>
         </div>
-        <ion-badge *ngIf="menu.badge>0" class="badge-number" item-end color="danger">{{menu.badge}}</ion-badge>
+        <ion-badge *ngIf="(menu.badge || 0) > 0" class="badge-number" item-end color="danger">{{menu.badge}}</ion-badge>
       </div>
     </div>
   </div>
@@ -71,7 +71,7 @@
     </div>
 
     <ion-slides pager="true" [options]="newsOptions">
-      <ion-slide *ngFor="let news of newsData" (click)="openLink(news)">
+      <ion-slide *ngFor="let news of newsData" (click)="onNewsImageClick(news)">
         <img [src]="news.image" alt="news" />
       </ion-slide>
     </ion-slides>

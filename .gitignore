@@ -32,3 +32,6 @@ npm-debug.log*
 /platforms/ios
 /platforms/android
 
+# Contains the release keystore path/passwords - never commit
+/build.json
+

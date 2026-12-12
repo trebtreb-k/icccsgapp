@@ -42,12 +42,12 @@ export class HomePage implements OnInit {
   version = env.version;
 
   today: any;
-  notAnnouncePopupDisplayAgain : boolean = false;
+  notAnnouncePopupDisplayAgain = false;
 
   timeToday = {
     checkIn  : '__:__',
     checkOut : '__:__',
-  }
+  };
 
   menus: Menus[];
 
@@ -126,7 +126,7 @@ export class HomePage implements OnInit {
       sessionStorage.setItem('version_picture',this.version_picture.toString());
     }else{
         if(sessionStorage.getItem('version_picture')){
-          this.version_picture =  parseInt(sessionStorage.getItem('version_picture'));
+          this.version_picture =  parseInt(sessionStorage.getItem('version_picture'), 10);
         }else {
           this.version_picture = Math.floor(Math.random()*10000);
           sessionStorage.setItem('version_picture',this.version_picture.toString());
@@ -144,8 +144,8 @@ export class HomePage implements OnInit {
     // } catch (error) {
     //   console.log(error);
     // }
-   
-    
+
+
   }
 
 
@@ -156,20 +156,20 @@ export class HomePage implements OnInit {
 
 
     try {
-        console.log('start get timetoday')
+        console.log('start get timetoday');
         const response = await this.checkInApi.getCheckInOutToday();
         console.log(response);
         if(response.datas){
             this.timeToday = {
               checkIn  : (!response.datas.timein)?'':response.datas.timein.substring(0,2)+':'+response.datas.timein.substring(2,4),
               checkOut : (!response.datas.timeout)?'':response.datas.timeout.substring(0,2)+':'+response.datas.timeout.substring(2,4),
-            }
+            };
         }
 
         /* announce slider */
         const announce = await this.home.announce();
         console.log(announce);
-        
+
         this.newsData = await announce.data;
 
         this.getAnnouncePopup();
@@ -207,7 +207,7 @@ export class HomePage implements OnInit {
 
           this.cheked_unique_device_id = false;
           await this.storage.clear();
-          alert('Error: '+e.error?.e.error?.error_message)
+          alert('Error: '+e.error?.e.error?.error_message);
           this.router.navigate(['/login', {replaceUrl:true}]);
 
         }
@@ -231,21 +231,21 @@ export class HomePage implements OnInit {
 
   async getConfig(): Promise<void>{
      const response = await this.authen.config();
-     console.log('getConfig',response)
-     this.storage.set('CONFIG',response.data)
+     console.log('getConfig',response);
+     this.storage.set('CONFIG',response.data);
   }
 
 
   async getUserInfo(): Promise<void> {
     const info = await this.storage.get('USER_INFO');
     console.log(info);
-    
+
     this.user = info;
     this.user.picture = this.user.picture+'?v='+this.version_picture.toString();
 
 
     console.log(info.company);
-    
+
     // const monthV = moment().format('YYYYMM');
     // const callApi = await this.api.getCSGPlan(info.emp_id, monthV);
     // console.log(callApi);
@@ -259,7 +259,7 @@ export class HomePage implements OnInit {
     // console.log(info.menus[i]);
 
     // info.menus[i].badge = 3;
-    
+
 
     this.menus = info.menus;
     /*
@@ -283,7 +283,7 @@ export class HomePage implements OnInit {
           cssClass: 'alert__button--danger',
           handler: () => {
             this.cheked_unique_device_id = false;
-            console.log('cheked_unique_device_id',this.cheked_unique_device_id)
+            console.log('cheked_unique_device_id',this.cheked_unique_device_id);
             this.authen.logout();
           },
         },
@@ -293,14 +293,22 @@ export class HomePage implements OnInit {
     await alert.present();
   }
 
-  navigate(route: string, redirect: string): void {
-    
-    if(redirect=='PDPA'){
+  navigate(route: string | undefined, redirect: string | undefined): void {
+
+        console.log('Redirect:', redirect);
+
+    if(redirect==='PDPA'){
        this.openPDPA();
 
     }else{
-      if(redirect!==''){
-        this.router.navigate([route, { targetpage: redirect }]);
+      if(redirect){
+        if (redirect.substring(0,5) === 'https') {
+           this.openWebBrowser(redirect);
+        }else{
+          this.router.navigate([route, { targetpage: redirect }]);
+        }
+
+
       }else{
         this.router.navigate([route]);
       }
@@ -315,13 +323,32 @@ export class HomePage implements OnInit {
       system_id     : this.pdpaApi.getSystemId(),
       sub_system_id : this.pdpaApi.getSubSystemId(),
       user_id       : user.emp_id,
-    }
+    };
 
     console.log(param);
     //alert('x')
     const data_encode =  this.crypto.encryptWithKey(JSON.stringify(param),'ICCPDPA');
-    let url = ST_ROOT.pdpa_web+'?data='+data_encode;
+    const url = ST_ROOT.pdpa_web+'?data='+data_encode;
     const browser = this.iab.create(url,'_system');
+    browser.close();
+
+  }
+
+
+  async openWebBrowser(url){
+    const user  = await this.storage.get('USER_INFO');
+    const token = await this.storage.get('USER_TOKEN');
+    // const param = {
+    //   system_id     : this.pdpaApi.getSystemId(),
+    //   sub_system_id : this.pdpaApi.getSubSystemId(),
+    //   user_id       : user.emp_id,
+    // }
+
+    // console.log(param);
+    //alert('x')
+    // const data_encode =  this.crypto.encryptWithKey(JSON.stringify(param),'ICCPDPA');
+    const redirect_url = url+'?token='+token;
+    const browser = this.iab.create(redirect_url,'_system');
     browser.close();
 
   }
@@ -336,7 +363,7 @@ export class HomePage implements OnInit {
           icon: 'settings-outline',
           handler: () => {
             console.log('Setting clicked');
-            this.navigate('/setting','')
+            this.navigate('/setting','');
           }
         }, {
           text: 'Logout',
@@ -353,32 +380,36 @@ export class HomePage implements OnInit {
       console.log('onDidDismiss resolved with role', role);
   }
 
-  onViewImage(url: string | undefined): void {
-    this.photoViewer.show(url);
+  onViewImage(url: string | null | undefined): void {
+    this.photoViewer.show(url, '', { share: false });
   }
 
 
   openLink(news){
     if(news.link){
-      window.open(news.link)
+      window.open(news.link);
     }
+  }
+
+  onNewsImageClick(news){
+    this.onViewImage(news.image);
   }
 
 
   async getAnnouncePopup(){
-    let period = moment().format('DD-MM-YYYY');
+    const period = moment().format('DD-MM-YYYY');
     console.log(period);
 
     try {
-      let response = await this.announceApi.annoucementPopupUncheckRead(period);
+      const response = await this.announceApi.annoucementPopupUncheckRead(period);
       if(response.result){
-        console.log(response)
+        console.log(response);
         if(response.datas.length > 0){
-           let announceId      = response.datas[0].announce_id
-           let announceTitle   = response.datas[0].title
-           let announcePicture = response.datas[0].picture1
-           let announceContent = response.datas[0].description
-           this.showAnnouncePopup(announceId, announceTitle, announcePicture, announceContent)
+           const announceId      = response.datas[0].announce_id;
+           const announceTitle   = response.datas[0].title;
+           const announcePicture = response.datas[0].picture1;
+           const announceContent = response.datas[0].description;
+           this.showAnnouncePopup(announceId, announceTitle, announcePicture, announceContent);
         }
      }
 
@@ -391,16 +422,16 @@ export class HomePage implements OnInit {
 
   async showAnnouncePopup(announceId, title, pictureUrl, content){
 
-      let announceImg = '<img src="'+pictureUrl+'">'
-      let announceContent = ''
-      announceContent += announceImg
-      announceContent += '<br><div style="overflow-y:auto;max-height:240px;">'+content+'</div>'
+      const announceImg = '<img src="'+pictureUrl+'">';
+      let announceContent = '';
+      announceContent += announceImg;
+      announceContent += '<br><div style="overflow-y:auto;max-height:240px;">'+content+'</div>';
 
-      let message = '<div style="overflow-y:auto;height:240px; max-height:240px;">'+announceContent+'</div>'
+      const message = '<div style="overflow-y:auto;height:240px; max-height:240px;">'+announceContent+'</div>';
 
-      let alert = await this.alertController.create({
+      const alert = await this.alertController.create({
         header: title,
-        message: message,
+        message,
         inputs: [
           {
             name: 'checkNoRead',
@@ -408,7 +439,7 @@ export class HomePage implements OnInit {
             type: 'checkbox',
             checked : false,
             handler: (data) =>  {
-              this.notAnnouncePopupDisplayAgain = true
+              this.notAnnouncePopupDisplayAgain = true;
 
             }
           }
@@ -418,7 +449,7 @@ export class HomePage implements OnInit {
             handler: data => {
                  console.log('Ok clicked');
                  if(this.notAnnouncePopupDisplayAgain){
-                    console.log('not display again '+announceId)
+                    console.log('not display again '+announceId);
                     this.announceApi.addReadAnnoucementPopup(announceId);
                     this.getAnnounceAllWaitCount();
                  }
@@ -433,20 +464,20 @@ export class HomePage implements OnInit {
   async getAnnounceAllWaitCount(){
     try {
 
-      let response = await this.announceApi.announceAllWaitCount();
+      const response = await this.announceApi.announceAllWaitCount();
 
-      console.log(' response.datas.total_count;', response.datas.total_count)
+      console.log(' response.datas.total_count;', response.datas.total_count);
       if(response.result){
         //this.counter.announce_wait_count = response.datas.total_count;
         const idx = this.menus.findIndex((menu)=>{
-          console.log(' menu.id',  menu.id)
-           return  menu.id=== 'ANNOUNCE'
+          console.log(' menu.id',  menu.id);
+           return  menu.id=== 'ANNOUNCE';
         });
 
-        console.log('idx',idx)
-        console.log(this.menus[idx].badge)
+        console.log('idx',idx);
+        console.log(this.menus[idx].badge);
         this.menus[idx].badge = response.datas.total_count;
-        console.log(this.menus[idx].badge)
+        console.log(this.menus[idx].badge);
 
      }
 
@@ -466,11 +497,11 @@ export class HomePage implements OnInit {
       this.platform.ready().then(() => {
 
         this.fcm.getToken();
-  
+
         try {
           this.fcm.listenToNotifications().subscribe((data) => {
             console.log(data);
-  
+
             if (data.wasTapped) {
               console.log('Received in background');
             } else {
@@ -480,7 +511,7 @@ export class HomePage implements OnInit {
             }
           });
         } catch (error) {
-  
+
         }
 
       });
@@ -500,7 +531,7 @@ export class HomePage implements OnInit {
   /***************** pdpa ******************/
   async loadPrivacyWaitAgree() {
 
-    let flag : boolean = false;
+    let flag = false;
     const config = await this.storage.get('CONFIG');
     if(config.pdpa.environment.mode==='PRODUCTION'){
        flag = true;
@@ -510,9 +541,9 @@ export class HomePage implements OnInit {
     if(flag){
       console.log('loadPrivacyWaitAgree');
       try {
-        let response = await this.pdpaApi.privacyWaitAgree();
+        const response = await this.pdpaApi.privacyWaitAgree();
         if(response.result){
-          console.log(response)
+          console.log(response);
           if(response.datas.length > 0){
           // alert('ok')
             //this.OpenPage('PDPA_PRIVACY_NOTIFY');
@@ -520,7 +551,7 @@ export class HomePage implements OnInit {
           }
         }
       } catch (error) {
-        console.log(error)
+        console.log(error);
         //alert(error);
       }
     }
