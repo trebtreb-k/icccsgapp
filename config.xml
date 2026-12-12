@@ -168,6 +168,57 @@
         <edit-config file="*-Info.plist" mode="merge" target="NSPhotoLibraryUsageDescription">
             <string>Photo Library is required for Proof of Work and profile image uploading</string>
         </edit-config>
+        <!-- Also used for the Podfile's `platform :ios`; keep in sync with newVersion in scripts/before_compile_ios.js -->
+        <preference name="deployment-target" value="13.0" />
+        <!-- Overrides the blank " " default from cordova-plugin-fingerprint-aio; App Review rejects empty purpose strings. -->
+        <edit-config file="*-Info.plist" mode="merge" target="NSFaceIDUsageDescription">
+            <string>Face ID is used to quickly and securely unlock the app instead of entering your PIN.</string>
+        </edit-config>
+        <!-- App only uses HTTPS/standard OS encryption, which is exempt from export compliance documentation. -->
+        <config-file parent="ITSAppUsesNonExemptEncryption" target="*-Info.plist">
+            <false />
+        </config-file>
+        <!--
+            Required-reason API declarations (Apple ITMS-91053), covering APIs called by the native plugins:
+            UserDefaults  - cordova-plugin-device, unique-device-id2, ionic-webview, fcm plugin (app's own defaults)
+            FileTimestamp - cordova-plugin-file (files inside the app container)
+            DiskSpace     - cordova-plugin-file (check free space before writing files)
+        -->
+        <privacy-manifest>
+            <key>NSPrivacyTracking</key>
+            <false />
+            <key>NSPrivacyTrackingDomains</key>
+            <array />
+            <key>NSPrivacyCollectedDataTypes</key>
+            <array />
+            <key>NSPrivacyAccessedAPITypes</key>
+            <array>
+                <dict>
+                    <key>NSPrivacyAccessedAPIType</key>
+                    <string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+                    <key>NSPrivacyAccessedAPITypeReasons</key>
+                    <array>
+                        <string>CA92.1</string>
+                    </array>
+                </dict>
+                <dict>
+                    <key>NSPrivacyAccessedAPIType</key>
+                    <string>NSPrivacyAccessedAPICategoryFileTimestamp</string>
+                    <key>NSPrivacyAccessedAPITypeReasons</key>
+                    <array>
+                        <string>C617.1</string>
+                    </array>
+                </dict>
+                <dict>
+                    <key>NSPrivacyAccessedAPIType</key>
+                    <string>NSPrivacyAccessedAPICategoryDiskSpace</string>
+                    <key>NSPrivacyAccessedAPITypeReasons</key>
+                    <array>
+                        <string>E174.1</string>
+                    </array>
+                </dict>
+            </array>
+        </privacy-manifest>
         <hook src="scripts/before_compile_ios.js" type="before_compile" />
     </platform>
     <plugin name="cordova-plugin-whitelist" spec="1.3.3" />

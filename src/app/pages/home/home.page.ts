@@ -381,7 +381,15 @@ export class HomePage implements OnInit {
   }
 
   onViewImage(url: string | null | undefined): void {
-    this.photoViewer.show(url, '', { share: false });
+    // Pass every option: the iOS plugin reads each one with boolValue/length and
+    // crashes on the NSNull it gets for a missing key.
+    this.photoViewer.show(url, '', {
+      share: false,
+      closeButton: true,
+      copyToReference: false,
+      headers: '',
+      piccasoOptions: { fit: true, centerInside: true, centerCrop: false },
+    });
   }
 
 

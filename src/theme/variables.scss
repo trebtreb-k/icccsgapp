@@ -6,16 +6,6 @@
   --ion-background-color: #ffffff;
   --ion-background-color-rgb: 255,255,255;
 
-  /**
-   * The app does not draw edge-to-edge (SystemBarPlugin's AndroidEdgeToEdge
-   * preference defaults to false), so content already starts below the status
-   * bar natively. Some Android WebView versions still report a non-zero
-   * safe-area-inset-top/bottom for display cutouts regardless, which makes
-   * Ionic double-pad ion-header/ion-footer. Zero it out since it's not needed here.
-   */
-  --ion-safe-area-top: 0px;
-  --ion-safe-area-bottom: 0px;
-
   /** primary **/
   --ion-color-primary: #3880ff;
   --ion-color-primary-rgb: 56, 128, 255;
@@ -89,3 +79,18 @@
   --ion-color-light-tint: #f5f6f9;
 }
 
+
+/**
+ * Android only: the app does not draw edge-to-edge (SystemBarPlugin's
+ * AndroidEdgeToEdge preference defaults to false), so content already starts
+ * below the status bar natively. Some Android WebView versions still report a
+ * non-zero safe-area-inset-top/bottom for display cutouts regardless, which
+ * makes Ionic double-pad ion-header/ion-footer, so zero it out there.
+ * Do NOT apply this on iOS: WKWebView draws under the status bar / Dynamic
+ * Island (viewport-fit=cover) and needs the real inset, otherwise the header
+ * and back button end up under the status bar and can't be tapped.
+ */
+html.plt-android {
+  --ion-safe-area-top: 0px;
+  --ion-safe-area-bottom: 0px;
+}

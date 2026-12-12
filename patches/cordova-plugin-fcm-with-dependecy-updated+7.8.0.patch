@@ -1,3 +1,17 @@
+diff --git a/node_modules/cordova-plugin-fcm-with-dependecy-updated/plugin.xml b/node_modules/cordova-plugin-fcm-with-dependecy-updated/plugin.xml
+index d8d9cff..9541670 100644
+--- a/node_modules/cordova-plugin-fcm-with-dependecy-updated/plugin.xml
++++ b/node_modules/cordova-plugin-fcm-with-dependecy-updated/plugin.xml
+@@ -123,7 +123,8 @@
+ 			<config>
+                 <source url="https://github.com/CocoaPods/Specs.git"/>
+ 			</config>
+-			<pods>
++			<!-- use_frameworks!: Firebase 10+ includes Swift pods (FirebaseCoreInternal) that cannot be integrated as plain static libraries -->
++			<pods use-frameworks="true">
+ 				<pod name="Firebase/Messaging" spec="$IOS_FIREBASE_MESSAGING_VERSION"/>
+ 			</pods>
+ 		</podspec>
 diff --git a/node_modules/cordova-plugin-fcm-with-dependecy-updated/src/android/FCMPlugin.gradle b/node_modules/cordova-plugin-fcm-with-dependecy-updated/src/android/FCMPlugin.gradle
 index 6653cbf..08ecdbb 100644
 --- a/node_modules/cordova-plugin-fcm-with-dependecy-updated/src/android/FCMPlugin.gradle
@@ -15,3 +29,18 @@ index 6653cbf..08ecdbb 100644
 +// GradlePluginGoogleServicesEnabled), which keeps it in the same classloader as
 +// the Android Gradle Plugin. Applying it here from this nested script's own
 +// isolated buildscript classloader breaks AGP 8's ApplicationAndroidComponentsExtension lookup.
+diff --git a/node_modules/cordova-plugin-fcm-with-dependecy-updated/src/ios/AppDelegate+FCMPlugin.m b/node_modules/cordova-plugin-fcm-with-dependecy-updated/src/ios/AppDelegate+FCMPlugin.m
+index 0cef55c..5ecabd8 100644
+--- a/node_modules/cordova-plugin-fcm-with-dependecy-updated/src/ios/AppDelegate+FCMPlugin.m
++++ b/node_modules/cordova-plugin-fcm-with-dependecy-updated/src/ios/AppDelegate+FCMPlugin.m
+@@ -212,7 +212,9 @@ + (NSString*)getAPNSToken {
+ }
+ 
+ + (void)deleteInstanceId:(void (^)(NSError *error))handler {
+-    [[FIRInstanceID instanceID] deleteIDWithHandler:handler];
++    // FIRInstanceID was removed in Firebase 9; deleteDataWithCompletion: is its replacement
++    // (deletes the FCM registration token and related instance data).
++    [[FIRMessaging messaging] deleteDataWithCompletion:handler];
+ }
+ 
+ + (void)hasPushPermission:(void (^)(NSNumber* yesNoOrNil))block {

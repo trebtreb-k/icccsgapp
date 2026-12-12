@@ -3,7 +3,7 @@ const path = require('path');
 
 function updateDeploymentTarget(filePath, newVersion) {
   try {
-    console.log(`Updating "IPHONEOS_DEPLOYMENT_TARGET" in "${filePath}" to 12.0`);
+    console.log(`Updating "IPHONEOS_DEPLOYMENT_TARGET" in "${filePath}" to ${newVersion}`);
 
     // Read the file content
     let fileContent = fs.readFileSync(filePath, 'utf8');
@@ -48,7 +48,7 @@ const filesToUpdate = [
   'ICCCSG APP.xcodeproj/project.pbxproj',
   'CordovaLib/CordovaLib.xcodeproj/project.pbxproj'
 ];
-const newVersion = '12.0';
+const newVersion = '13.0';
 filesToUpdate.forEach(file => {
   const filePath = path.join(projectDir, file);
   updateDeploymentTarget(filePath, newVersion);
