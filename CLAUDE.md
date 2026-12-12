@@ -6,6 +6,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ICC CSG "Sales Tools" mobile app (bundle id `th.co.icc.salestools`): Ionic 5 + Angular 11 + **Cordova** (not Capacitor), targeting Android and iOS. Requires Node 20, `@ionic/cli`, and `cordova@12` installed globally.
 
+## Branches
+
+`main` and `ios` are maintained separately and are **not** merged:
+- `main` — Android builds.
+- `ios` — iOS/App Store builds (Firebase 10, privacy manifest, iOS 13 target, iOS safe-area and InAppBrowser 6 fixes).
+
+Changes to shared app code (`src/`) are made on `main` first, then cherry-picked to `ios`. After switching branches, re-run `npm install`, `npx patch-package`, and `cordova prepare`, because the plugins differ.
+
 ## Commands
 
 ```bash
