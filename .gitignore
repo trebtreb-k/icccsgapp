@@ -35,3 +35,6 @@ npm-debug.log*
 # Contains the release keystore path/passwords - never commit
 /build.json
 
+
+# iOS release archives / ipa (scripts/build_ios_release.sh)
+/build-ios
